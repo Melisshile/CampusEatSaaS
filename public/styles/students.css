@@ -1,0 +1,49 @@
+.ce-student-hero {
+  margin-bottom: 1rem;
+}
+
+.ce-student-hero h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.4rem;
+}
+
+.ce-student-hero p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ce-muted);
+}
+
+.ce-cart-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ce-cart-items {
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.ce-cart-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 0.2rem;
+}
+
+.ce-cart-item__left {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ce-cart-item__qty {
+  color: var(--ce-muted);
+}
+
+.ce-order-timeline {
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+  color: var(--ce-muted);
+}
+

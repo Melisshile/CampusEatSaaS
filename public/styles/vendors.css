@@ -1,0 +1,32 @@
+.ce-vendor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.ce-vendor-header h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.ce-vendor-section {
+  margin-bottom: 1rem;
+}
+
+.ce-vendor-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.ce-vendor-analytics-item {
+  font-size: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .ce-vendor-analytics-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+

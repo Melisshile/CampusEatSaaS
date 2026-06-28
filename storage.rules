@@ -1,0 +1,36 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.role == 'admin';
+    }
+
+    function isVendor() {
+      return isAuthenticated() && request.auth.token.role == 'vendor';
+    }
+
+    // Vendor assets: vendors/{vendorId}/...
+    match /vendors/{vendorId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        || (isVendor() && request.auth.token.vendorId == vendorId);
+    }
+
+    // Campus assets: campuses/{campusId}/...
+    match /campuses/{campusId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Default: deny
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
+

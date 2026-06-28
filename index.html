@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Eat – Multi‑Tenant SaaS</title>
+  <link rel="icon" type="image/png" href="./public/logo.png" />
+  <link rel="apple-touch-icon" href="./public/logo.png" />
+  <link rel="stylesheet" href="./public/styles/base.css" />
+  <link rel="stylesheet" href="./public/styles/layout.css" />
+  <link rel="stylesheet" href="./public/styles/components.css" />
+  <link rel="stylesheet" href="./public/styles/students.css" />
+  <link rel="stylesheet" href="./public/styles/vendors.css" />
+  <link rel="stylesheet" href="./public/styles/admin.css" />
+</head>
+<body>
+  <div id="app-root">
+    <header class="ce-header">
+      <div class="ce-header__brand">
+        <img src="./public/logo.png" alt="Campus Eat logo" class="ce-logo" />
+        <span class="ce-brand-text">Campus Eat</span>
+      </div>
+      <nav class="ce-header__nav">
+        <button id="btn-login" class="ce-btn ce-btn--primary">Login</button>
+        <button id="btn-logout" class="ce-btn ce-btn--ghost ce-hidden">Logout</button>
+      </nav>
+    </header>
+
+    <main id="ce-main" class="ce-main">
+      <section id="ce-loading" class="ce-section">
+        <div class="ce-center">
+          <div class="ce-spinner"></div>
+          <p>Loading Campus Eat...</p>
+        </div>
+      </section>
+
+      <section id="ce-auth" class="ce-section ce-hidden">
+        <div class="ce-auth-card">
+          <div class="ce-auth-logo-wrap">
+            <img src="./public/logo.png" alt="Campus Eat logo" class="ce-auth-logo" />
+          </div>
+          <h1>Sign in to Campus Eat</h1>
+          <div class="ce-auth-mode" role="tablist" aria-label="Authentication mode">
+            <button id="ce-mode-login" type="button" class="ce-auth-mode__btn ce-auth-mode__btn--active">Sign In</button>
+            <button id="ce-mode-signup" type="button" class="ce-auth-mode__btn">Create Account</button>
+          </div>
+          <form id="auth-form">
+            <label id="auth-name-wrap" class="ce-hidden">
+              <span>Full Name</span>
+              <input type="text" id="auth-name" placeholder="Enter your full name" />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" id="auth-email" placeholder="you@campus.edu" required />
+            </label>
+            <label>
+              <span>Password</span>
+              <input type="password" id="auth-password" placeholder="Enter your password" required />
+            </label>
+            <label>
+              <span>Campus Code</span>
+              <input type="text" id="auth-campus" placeholder="e.g. ABC-MAIN" required />
+            </label>
+            <button id="auth-submit-btn" type="submit" class="ce-btn ce-btn--primary">Sign In</button>
+          </form>
+          <p class="ce-auth-hint">
+            Students create accounts here. Vendor and admin accounts are provisioned by platform owners.
+          </p>
+        </div>
+      </section>
+
+      <section id="ce-student-root" class="ce-section ce-hidden"></section>
+      <section id="ce-vendor-root" class="ce-section ce-hidden"></section>
+      <section id="ce-admin-root" class="ce-section ce-hidden"></section>
+    </main>
+
+    <div id="ce-toast-container" class="ce-toast-container"></div>
+  </div>
+
+  <!-- Firebase config is loaded from a local, git-ignored file. -->
+  <script src="./public/config.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
+

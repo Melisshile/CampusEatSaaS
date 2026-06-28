@@ -1,0 +1,309 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userRole() {
+      // Prefer Firestore profile role over auth custom claims.
+      // This prevents stale custom-claims from blocking admin/vendor access.
+      return currentUserDoc().data.role != null
+        ? currentUserDoc().data.role
+        : (request.auth.token.role != null ? request.auth.token.role : '');
+    }
+
+    function userCampusId() {
+      return currentUserDoc().data.campusId != null
+        ? currentUserDoc().data.campusId
+        : (request.auth.token.campusId != null ? request.auth.token.campusId : '');
+    }
+
+    function userVendorId() {
+      return currentUserDoc().data.vendorId != null
+        ? currentUserDoc().data.vendorId
+        : (request.auth.token.vendorId != null ? request.auth.token.vendorId : null);
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && userRole() == 'admin';
+    }
+
+    function isStudent() {
+      return isAuthenticated() && userRole() == 'student';
+    }
+
+    function isVendor() {
+      return isAuthenticated() && userRole() == 'vendor';
+    }
+
+    function campusMatches(resourceData) {
+      return isAuthenticated() && resourceData.campusId == userCampusId();
+    }
+
+    function vendorMatches(resourceData) {
+      return isAuthenticated() && resourceData.vendorId == userVendorId();
+    }
+
+    function isCampusActive(campusId) {
+      return campusId is string
+        && campusId.size() > 0
+        && exists(/databases/$(database)/documents/campuses/$(campusId))
+        && get(/databases/$(database)/documents/campuses/$(campusId)).data.isActive == true;
+    }
+
+    function isAllowedUserProfileCreate(userId) {
+      return request.resource.data.keys().hasOnly([
+        'id',
+        'authUid',
+        'email',
+        'displayName',
+        'role',
+        'campusId',
+        'vendorId',
+        'phoneNumber',
+        'fcmTokens',
+        'preferences',
+        'bankingDetails',
+        'createdAt',
+        'updatedAt'
+      ])
+      && request.resource.data.id == userId
+      && request.resource.data.authUid == userId
+      && request.resource.data.role == 'student'
+      && request.resource.data.vendorId == null
+      && request.resource.data.email is string
+      && request.resource.data.campusId is string
+      && isCampusActive(request.resource.data.campusId);
+    }
+
+    function isAllowedUserProfileUpdate(userId) {
+      return request.resource.data.keys().hasOnly([
+        'id',
+        'authUid',
+        'email',
+        'displayName',
+        'role',
+        'campusId',
+        'vendorId',
+        'phoneNumber',
+        'fcmTokens',
+        'preferences',
+        'bankingDetails',
+        'createdAt',
+        'updatedAt'
+      ])
+      && request.resource.data.id == resource.data.id
+      && request.resource.data.authUid == resource.data.authUid
+      && request.resource.data.email == resource.data.email
+      && request.resource.data.role == resource.data.role
+      && request.resource.data.campusId == resource.data.campusId;
+    }
+
+    // campuses
+    match /campuses/{campusId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // users
+    match /users/{userId} {
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+
+      allow create: if isAuthenticated()
+        && request.auth.uid == userId
+        && isAllowedUserProfileCreate(userId);
+
+      allow update: if isAdmin()
+        || (isAuthenticated()
+            && request.auth.uid == userId
+            && isAllowedUserProfileUpdate(userId));
+
+      allow delete: if isAdmin();
+    }
+
+    // vendors
+    match /vendors/{vendorId} {
+      allow read: if true;
+
+      allow create, delete: if isAdmin();
+
+      allow update: if isAdmin()
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data)
+            && request.resource.data.vendorId == resource.data.vendorId
+            && request.resource.data.campusId == resource.data.campusId
+            && request.resource.data.isApproved == resource.data.isApproved);
+    }
+
+    // menus
+    match /menus/{menuId} {
+      allow read: if isAuthenticated() && campusMatches(resource.data);
+
+      allow create: if isAdmin()
+        || (isVendor()
+            && vendorMatches(request.resource.data)
+            && campusMatches(request.resource.data));
+
+      allow update: if isAdmin()
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data)
+            && request.resource.data.vendorId == resource.data.vendorId
+            && request.resource.data.campusId == resource.data.campusId);
+
+      allow delete: if isAdmin()
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data));
+    }
+
+    // menuItems
+    match /menuItems/{itemId} {
+      // Students can browse campus menus.
+      // Vendors can only read their own items (so they can manage CRUD safely).
+      allow read: if isAdmin()
+        || (isAuthenticated()
+            && (
+              (isStudent() && campusMatches(resource.data))
+              || (isVendor() && vendorMatches(resource.data))
+            ));
+
+      allow create: if isAdmin()
+        || (isVendor()
+            && vendorMatches(request.resource.data)
+            && campusMatches(request.resource.data));
+
+      allow update: if isAdmin()
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data)
+            && request.resource.data.vendorId == resource.data.vendorId
+            && request.resource.data.campusId == resource.data.campusId);
+
+      allow delete: if isAdmin()
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data));
+    }
+
+    // orders
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || (isStudent()
+            && request.auth.uid == resource.data.userId
+            && campusMatches(resource.data))
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data));
+
+      allow create: if isStudent()
+        && request.resource.data.userId == request.auth.uid
+        && campusMatches(request.resource.data);
+
+      allow update: if isAdmin()
+        || (
+          // Students can cancel only when payment is not successful.
+          isStudent()
+          && request.auth.uid == resource.data.userId
+          && campusMatches(resource.data)
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.campusId == resource.data.campusId
+          && request.resource.data.paymentStatus == resource.data.paymentStatus
+          && resource.data.paymentStatus != 'paid'
+          && request.resource.data.status == 'cancelled'
+        )
+        || (
+          // Vendors can only advance order status along the pickup lifecycle.
+          isVendor()
+          && vendorMatches(resource.data)
+          && campusMatches(resource.data)
+          && request.resource.data.vendorId == resource.data.vendorId
+          && request.resource.data.campusId == resource.data.campusId
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.paymentStatus == resource.data.paymentStatus
+          && (
+            (resource.data.status == 'placed' && request.resource.data.status in ['accepted', 'preparing'])
+            || (resource.data.status == 'accepted' && request.resource.data.status == 'preparing')
+            || (resource.data.status == 'preparing' && request.resource.data.status == 'ready_for_pickup')
+            || (resource.data.status == 'ready_for_pickup' && request.resource.data.status == 'completed')
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // orderItems
+    match /orderItems/{orderItemId} {
+      allow read: if isAdmin()
+        || (isStudent()
+            && request.auth.uid == resource.data.userId
+            && campusMatches(resource.data))
+        || (isVendor() && vendorMatches(resource.data) && campusMatches(resource.data));
+
+      // Students create order items when placing an order.
+      allow create: if isAdmin()
+        || (isStudent()
+            && request.resource.data.userId == request.auth.uid
+            && campusMatches(request.resource.data));
+
+      // Vendors update their own order items; students don't update/delete items.
+      allow update, delete: if isAdmin()
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data));
+    }
+
+    // payments
+    match /payments/{paymentId} {
+      allow read: if isAdmin()
+        || (isStudent()
+            && request.auth.uid == resource.data.userId
+            && campusMatches(resource.data))
+        || (isVendor()
+            && vendorMatches(resource.data)
+            && campusMatches(resource.data));
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // notifications
+    match /notifications/{notificationId} {
+      allow read: if isAdmin()
+        || (isStudent()
+            && request.auth.uid == resource.data.userId
+            && campusMatches(resource.data));
+
+      allow update: if isStudent()
+        && request.auth.uid == resource.data.userId
+        && campusMatches(resource.data);
+
+      allow create, delete: if isAdmin();
+    }
+
+    // vendorDailyStats - per-vendor daily aggregates maintained by backend only.
+    match /vendorDailyStats/{statsId} {
+      allow read: if isAdmin()
+        || (isVendor()
+            && (
+              resource.data.vendorId == userVendorId()
+              || statsId.matches('^' + userVendorId() + '_.*$')
+            ));
+
+      allow write: if false; // only via Admin SDK in Cloud Functions
+    }
+
+    // platformStats - global counters maintained by backend only.
+    match /platformStats/{statsId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
+

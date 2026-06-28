@@ -1,0 +1,246 @@
+:root {
+  --ce-primary: #121212;
+  --ce-primary-dark: #050505;
+  --ce-accent: #c8a873;
+  --ce-bg: #f6f4ef;
+  --ce-surface: #ffffff;
+  --ce-border: #e9e4da;
+  --ce-text: #181818;
+  --ce-muted: #6d675f;
+  --ce-danger: #dc2626;
+  --ce-radius: 6px;
+  --ce-shadow-soft: 0 16px 32px rgba(0, 0, 0, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background:
+    linear-gradient(180deg, rgba(12, 12, 12, 0.55), rgba(12, 12, 12, 0.35)),
+    url('https://images.pexels.com/photos/5836779/pexels-photo-5836779.jpeg?auto=compress&cs=tinysrgb&w=1600');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--ce-text);
+}
+
+body {
+  min-height: 100vh;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font: inherit;
+}
+
+.ce-hidden {
+  display: none !important;
+}
+
+.ce-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+}
+
+.ce-btn--primary {
+  background: linear-gradient(135deg, var(--ce-primary), var(--ce-primary-dark));
+  color: #ffffff;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+}
+
+.ce-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 15px 35px rgba(37, 99, 235, 0.5);
+}
+
+.ce-btn--ghost {
+  background: transparent;
+  border-color: rgba(148, 163, 184, 0.6);
+  color: var(--ce-muted);
+}
+
+.ce-btn--danger {
+  background: var(--ce-danger);
+  color: #fff;
+}
+
+.ce-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: #f5efe5;
+  color: #7d5d31;
+}
+
+.ce-card {
+  background: var(--ce-surface);
+  border-radius: var(--ce-radius);
+  border: 1px solid var(--ce-border);
+  box-shadow: var(--ce-shadow-soft);
+  padding: 1rem;
+  animation: ce-fade-up 0.45s ease both;
+}
+
+.ce-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.ce-tag-pill {
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.7rem;
+  border: 1px solid rgba(148, 163, 184, 0.8);
+  color: var(--ce-muted);
+}
+
+.ce-label {
+  font-size: 0.8rem;
+  color: var(--ce-muted);
+  margin-bottom: 0.2rem;
+  display: block;
+}
+
+.ce-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--ce-border);
+  background: #fbfaf8;
+  font-size: 0.9rem;
+}
+
+.ce-input:focus {
+  outline: none;
+  border-color: var(--ce-accent);
+  box-shadow: 0 0 0 1px rgba(200, 168, 115, 0.35);
+}
+
+.ce-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.ce-badge--success {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ce-badge--warning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ce-badge--info {
+  background: #f7f4ef;
+  color: #7a6440;
+}
+
+.ce-badge--danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ce-section {
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+.ce-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  gap: 1rem;
+}
+
+.ce-spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 3px solid #d1d5db;
+  border-top-color: var(--ce-primary);
+  animation: ce-spin 0.7s linear infinite;
+}
+
+@keyframes ce-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ce-toast-container {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 40;
+}
+
+.ce-toast {
+  min-width: 240px;
+  max-width: 320px;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.85rem;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.5);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+@keyframes ce-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ce-toast__close {
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+@media (min-width: 768px) {
+  .ce-section {
+    padding: 2rem 3rem 3rem;
+  }
+}
+

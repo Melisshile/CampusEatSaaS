@@ -1,0 +1,25 @@
+# Environment and local config
+.env
+.env.*
+!.env.example
+public/config.js
+public/config.sw.js
+functions/.env
+
+# Node and tooling
+node_modules/
+functions/node_modules/
+*.log
+npm-debug.log*
+
+# Firebase / editor artifacts
+.firebase/
+.firebaserc.local
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Office / local docs (may contain internal notes)
+~$*
+*.docx
+
